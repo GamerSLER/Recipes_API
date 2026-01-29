@@ -9,6 +9,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.gamersler.recipes_api.api_handler.ApiClient;
@@ -39,11 +40,19 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
         RecyclerView recipeRecycler = findViewById(R.id.recipeRecycle);
+        recipeRecycler.setLayoutManager(new LinearLayoutManager(this));
+
+        adaptador = new RecipesRecycler(this, recipesModels);
+        recipeRecycler.setAdapter(adaptador);
+
+        buscarRecetas("");
+
         TextInputEditText editText = findViewById(R.id.searchBar);
         editText.addTextChangedListener(new TextWatcher() {
             @Override
             public void afterTextChanged(Editable s) {
 //                fillCoctails(recipeRecycler, s.toString());
+                buscarRecetas(s.toString());
             }
 
             @Override
@@ -60,9 +69,10 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onResponse(Call<Recipes> call, Response<Recipes> response) {
                 if (response.isSuccessful() && response.body() != null) {
-                    List<Recipes.Plates> plates = response.body().platesList;
                     recipesModels.clear();
-                    recipesModels.addAll(plates);
+                    if (response.body().platesList != null) {
+                        recipesModels.addAll(response.body().platesList);
+                    }
                     adaptador.notifyDataSetChanged();
                 }
             }
@@ -71,6 +81,7 @@ public class MainActivity extends AppCompatActivity {
             }
         });
     }
+}
 
 //    public void fillCoctails(RecyclerView coctailRecycler, @NonNull String search) {
 //        if (search.length() >= 3) {
@@ -99,4 +110,3 @@ public class MainActivity extends AppCompatActivity {
 //            });
 //        }
 //    }
-}

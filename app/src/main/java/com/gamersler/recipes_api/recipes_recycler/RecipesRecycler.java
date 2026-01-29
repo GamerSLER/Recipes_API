@@ -20,14 +20,16 @@ import java.util.ArrayList;
 
 public class RecipesRecycler extends RecyclerView.Adapter<RecipesRecycler.RecipesViewHolder> {
     Context context;
-    ArrayList<RecipesModel> recipesModels;
+    ArrayList<Recipes.Plates> recipesList;
+
     ArrayList<Recipes.Plates> platesList;
 
 
-    public RecipesRecycler(Context context, ArrayList<RecipesModel> recipesModels){
+    public RecipesRecycler(Context context, ArrayList<Recipes.Plates> recipesList) {
         this.context = context;
-        this.recipesModels = recipesModels;
+        this.recipesList = recipesList;
     }
+
 
     public void filtrar(ArrayList<Recipes.Plates> recipesArrayList){
         this.platesList = recipesArrayList;
@@ -44,19 +46,21 @@ public class RecipesRecycler extends RecyclerView.Adapter<RecipesRecycler.Recipe
 
     @Override
     public void onBindViewHolder(@NonNull RecipesViewHolder holder, int position) {
-        holder.tvNombre.setText(recipesModels.get(position).getRecipeName());
+        Recipes.Plates plate = recipesList.get(position);
 
-        String url = recipesModels.get(position).getRecipeImgUrl();
+        holder.tvNombre.setText(plate.plate_name);
 
         Glide.with(context)
-                .load(url)
+                .load(plate.plate_img)
+                .placeholder(R.drawable.ic_launcher_foreground)
                 .centerCrop()
                 .into(holder.imgReceta);
     }
 
+
     @Override
     public int getItemCount() {
-        return recipesModels.size();
+        return recipesList.size();
     }
 
     public static class RecipesViewHolder extends RecyclerView.ViewHolder {
